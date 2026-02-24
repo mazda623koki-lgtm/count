@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>カスタム秒数タイマー（即時スタート）</title>
+</head>
+<body>
+
+<h2>秒数入力タイマー（5秒前から音声）</h2>
+
+設定秒数：
+<input type="number" id="maxSeconds" value="15" min="1" style="width:60px;">
+<br><br>
+
+<h1 id="counter" style="font-size:70px;">0</h1>
+
+<button onclick="start()">開始</button>
+<button onclick="stop()">停止</button>
+<button onclick="resetTimer()">リセット（自動再開）</button>
+
+<script>
+let interval = null;
+let count = 0;
+let max = 15;
+
+function speak(text) {
+  const msg = new SpeechSynthesisUtterance(text);
+  msg.lang = "ja-JP";
+  speechSynthesis.cancel();
+  speechSynthesis.speak(msg);
+}
+
+function update() {
+  document.getElementById("counter").textContent = count;
+
+  if (count >= max - 5 && count <= max) {
+    speak(String(count));
+  }
+
+  if (count === max) {
+    count = 0;
+  } else {
+    count++;
+  }
+}
+
+function start() {
+  if (!interval) {
+    max = parseInt(document.getElementById("maxSeconds").value);
+    if (isNaN(max) || max < 1) {
+      alert("1以上の数字を入力してください");
+      return;
+    }
+    update(); // ← 即時実行（これが重要）
+    interval = setInterval(update, 1000);
+  }
+}
+
+function stop() {
+  clearInterval(interval);
+  interval = null;
+}
+
+function resetTimer() {
+  stop();
+  speechSynthesis.cancel();
+  count = 0;
+  document.getElementById("counter").textContent = count;
+  start(); // 自動再スタート
+}
+</script>
+
+</body>
+</html>
